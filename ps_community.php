@@ -3,7 +3,7 @@
 Plugin Name: PS Community
 Plugin URI: https://psource.eimen.net/psource/ps-community/
 Description: Füge Deiner ClassicPress-Webseite schnell und einfach ein soziales Netzwerk hinzu!
-Version: 1.2.3
+Version: 1.2.4
 Author: PSOURCE
 Author URI: https://psource.eimen.net/
 License: GPLv2 or later
@@ -330,6 +330,12 @@ require_once('cpc_core.php');
 // Load integration helpers (needed everywhere, not just admin)
 require_once('lib/psource_chat_integration.php');
 require_once('lib/marketpress_integration.php');
+require_once('lib/psource_push_integration.php');
+
+add_action('upfront-core-initialized', function() {
+    require_once __DIR__ . '/lib/upfront/class-cpc-upfront.php';
+    CPC_Upfront::register();
+});
 
 // Profile (User meta)
 if (strpos(CPC_CORE_PLUGINS, 'core-profile') !== false):
@@ -464,7 +470,7 @@ add_action( 'wp_footer', 'cpc_add_wait_modal_box' );
 function cpc_update_routine() {
 		
 	global $wpdb;
-    $new_version = '1.2.2';
+    $new_version = '1.2.4';
 //echo get_option('cp_community_ver').'<br />';
 //echo $new_version.'<br />';
 	$do_update = (is_blog_admin() && current_user_can('manage_options') && get_option('cp_community_ver') != $new_version);

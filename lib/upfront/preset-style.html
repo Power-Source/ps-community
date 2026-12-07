@@ -1,0 +1,48 @@
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content {
+	<?php if (!empty($properties['bgcolor'])) { ?>background-color: <?php echo $properties['bgcolor'] ?>;<?php } ?>
+	<?php if (!empty($properties['color'])) { ?>color: <?php echo $properties['color'] ?>;<?php } ?>
+	<?php if (!empty($properties['fontface'])) { ?>font-family: <?php echo $properties['fontface'] ?>;<?php } ?>
+	<?php if (!empty($properties['fontsize'])) { ?>font-size: <?php echo $properties['fontsize'] ?><?php if (!empty($properties['fontsize-unit'])) { ?><?php echo $properties['fontsize-unit'] ?><?php } else { ?>px<?php } ?>;<?php } ?>
+	<?php if (!empty($properties['fontstyle_weight'])) { ?>font-weight: <?php echo $properties['fontstyle_weight'] ?>;<?php } ?>
+	<?php if (!empty($properties['fontstyle_style'])) { ?>font-style: <?php echo $properties['fontstyle_style'] ?>;<?php } ?>
+	<?php if (!empty($properties['lineheight'])) { ?>line-height: <?php echo $properties['lineheight'] ?><?php if (!empty($properties['lineheight-unit'])) { ?><?php echo $properties['lineheight-unit'] ?><?php } ?>;<?php } ?>
+	<?php if (!empty($properties['useborder'])) { ?>border: <?php echo $properties['borderwidth'] ?><?php if (!empty($properties['borderwidth-unit'])) { ?><?php echo $properties['borderwidth-unit'] ?><?php } else { ?>px<?php } ?> <?php echo $properties['bordertype'] ?> <?php echo $properties['bordercolor'] ?>;<?php } else { ?>border: 0;<?php } ?>
+	<?php if (!empty($properties['useradius'])) { ?>border-radius: <?php echo $properties['borderradius1'] ?>px <?php echo $properties['borderradius2'] ?>px <?php echo $properties['borderradius4'] ?>px <?php echo $properties['borderradius3'] ?>px;<?php } else { ?>border-radius: 0;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content p,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content h3,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-members-summary,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-member-role,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-member-chat-status,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-member-last-active,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-group-description,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-group-meta,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-group-members,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc_activity_item_meta,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content #cpc_activity_items {
+	<?php if (!empty($properties['color'])) { ?>color: <?php echo $properties['color'] ?>;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-member-card,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-group-card,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-profile-header-block,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc_activity_wall,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc_activity_item,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc_friends_friend {
+	<?php if (!empty($properties['card_bg'])) { ?>background-color: <?php echo $properties['card_bg'] ?>;<?php } ?>
+	<?php if (!empty($properties['color'])) { ?>color: <?php echo $properties['color'] ?>;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content a {
+	<?php if (!empty($properties['accent'])) { ?>color: <?php echo $properties['accent'] ?>;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content button,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content input[type="submit"],
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc_button {
+	<?php if (!empty($properties['accent'])) { ?>background-color: <?php echo $properties['accent'] ?>;<?php } ?>
+	<?php if (!empty($properties['button_color'])) { ?>color: <?php echo $properties['button_color'] ?>;<?php } ?>
+}
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-group-join-btn,
+#page .<?php echo $properties['id'] ?> .upfront-community-<?php echo $properties['community_kind'] ?>-content .cpc-btn-create-group {
+	<?php if (!empty($properties['accent'])) { ?>background-color: <?php echo $properties['accent'] ?>;<?php } ?>
+	<?php if (!empty($properties['button_color'])) { ?>color: <?php echo $properties['button_color'] ?> !important;<?php } ?>
+}
+<?php if (!empty($properties['preset_style'])) { ?><?php echo $properties['preset_style'] ?><?php } ?>

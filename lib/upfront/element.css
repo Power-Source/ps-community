@@ -1,0 +1,21 @@
+.upfront-ui .upfront-icon-element.upfront-community-element:before {
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 26px;
+	content: "";
+}
+.upfront-ui .upfront-icon-element.upfront-community-element-members:before { background-image: url("icons/members.svg"); }
+.upfront-ui .upfront-icon-element.upfront-community-element-profile:before { background-image: url("icons/profile.svg"); }
+.upfront-ui .upfront-icon-element.upfront-community-element-activity:before { background-image: url("icons/activity.svg"); }
+.upfront-ui .upfront-icon-element.upfront-community-element-groups:before { background-image: url("icons/groups.svg"); }
+.upfront-ui .upfront-icon-element.upfront-community-element-friends:before { background-image: url("icons/friends.svg"); }
+
+.upfront-community-content { display: flow-root; min-width: 0; overflow-wrap: anywhere; }
+.upfront-community-content, .upfront-community-content * { box-sizing: border-box; }
+.upfront-community-content img, .upfront-community-content input, .upfront-community-content textarea, .upfront-community-content select { max-width: 100%; }
+.upfront-community-content .cpc-members-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.upfront-community-content .cpc-members-search { flex-wrap: wrap; }
+.upfront-community-content .cpc-members-search input[type="text"] { min-width: 0; }
+.upfront-community-content .cpc-groups-search-form { min-width: 0; flex-wrap: wrap; }
+.upfront-community-content .cpc-group-card { min-width: 0; }
+.upfront-community-preview { display: contents; }

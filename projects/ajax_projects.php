@@ -235,7 +235,7 @@ function cpc_projects_ajax_add_comment() {
 		$attachment_ids = cpc_projects_add_comment_attachments((int)$task->project_id, $task_id, $comment_id, $_FILES['attachments']);
 	}
 
-	cpc_projects_notify_task_event((int)$task->project_id, $task, 'commented', get_current_user_id(), $content);
+	cpc_projects_notify_task_event((int)$task->project_id, $task, 'commented', get_current_user_id(), $content, $comment_id);
 
 	wp_send_json_success(array(
 		'comment_id' => (int)$comment_id,

@@ -2234,6 +2234,7 @@ msgstr "Group not found."
 #: projects/ajax_projects.php:353 projects/cpc_projects.php:63
 #: projects/cpc_projects_views.php:139 projects/cpc_projects_views.php:915
 #: projects/lib_projects.php:544
+#: lib/psource_push_integration.php:460
 msgid "Keine Berechtigung."
 msgstr "No permission."
 
@@ -11670,3 +11671,43 @@ msgstr "Sorry, you are not friends."
 #: usermeta/cpc_usermeta_shortcodes.php:1035
 msgid "In letzter Zeit nicht aktiv."
 msgstr "In last time not active."
+
+#: lib/psource_push_integration.php:32
+msgid "Community: öffentliche Wall-Beiträge"
+msgstr "Community: public wall posts"
+
+#: lib/psource_push_integration.php:33
+msgid "Community: persönliche Benachrichtigungen"
+msgstr "Community: personal notifications"
+
+#: lib/psource_push_integration.php:34
+msgid "Community: Gruppenveranstaltungen"
+msgstr "Community: group events"
+
+#: lib/psource_push_integration.php:35
+msgid "Community: Projektaufgaben und Kommentare"
+msgstr "Community: project tasks and comments"
+
+#: lib/psource_push_integration.php:36
+msgid "Community: Forenthemen und Antworten"
+msgstr "Community: forum topics and replies"
+
+#: lib/psource_push_integration.php:333
+msgid "Öffne die Website, um die Neuigkeit anzusehen."
+msgstr "Open the website to see the update."
+
+#: lib/psource_push_integration.php:442
+msgid "PSOURCE Push Management"
+msgstr "PSOURCE Push Management"
+
+#: lib/psource_push_integration.php:443
+msgid "Aktiviere die Bereiche für diese Website. Mitglieder wählen ihre Kanäle anschließend selbst über den Manager-Shortcode."
+msgstr "Enable the categories for this site. Members then choose their own channels using the Manager shortcode."
+
+#: lib/psource_push_integration.php:445
+msgid "PSOURCE Manager mit aktiviertem Web-Push-Tool wird benötigt."
+msgstr "PSOURCE Manager with the Web Push tool enabled is required."
+
+#: lib/psource_push_integration.php:454
+msgid "Push-Einstellungen speichern"
+msgstr "Save push settings"

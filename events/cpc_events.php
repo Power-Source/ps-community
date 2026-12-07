@@ -34,7 +34,7 @@ function cpc_events_user_can_view_group_event($group_id, $user_id = 0) {
         return true;
     }
 
-    if (current_user_can('manage_options')) {
+    if ($user_id && user_can($user_id, 'manage_options')) {
         return true;
     }
 

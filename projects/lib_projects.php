@@ -272,7 +272,7 @@ function cpc_projects_user_can_view_project($project_id, $user_id = 0) {
         return false;
     }
 
-    if (current_user_can('manage_options')) {
+    if ($user_id && user_can($user_id, 'manage_options')) {
         return true;
     }
 
@@ -294,7 +294,7 @@ function cpc_projects_user_can_view_project($project_id, $user_id = 0) {
         if ($component === 'groups' && $component_id > 0) {
             return function_exists('cpc_is_group_member') && cpc_is_group_member($user_id, $component_id);
         }
-        return is_user_logged_in();
+        return (bool)get_userdata($user_id);
     }
 
     if ($status === 'private') {
@@ -1301,7 +1301,7 @@ function cpc_projects_insert_task_activity($author_id, $project_id, $task_id, $t
     return (int)$activity_id;
 }
 
-function cpc_projects_notify_task_event($project_id, $task, $event_type, $actor_id, $comment_text = '') {
+function cpc_projects_notify_task_event($project_id, $task, $event_type, $actor_id, $comment_text = '', $comment_id = 0) {
     $project_id = (int)$project_id;
     $actor_id = (int)$actor_id;
     $event_type = sanitize_key((string)$event_type);
@@ -1376,9 +1376,9 @@ function cpc_projects_notify_task_event($project_id, $task, $event_type, $actor_
     }
 
     cpc_projects_insert_task_activity($actor_id, $project_id, $task_id, $activity_text, $event_type);
-    cpc_projects_add_task_event($project_id, $task_id, $actor_id, $event_type, $message);
+    $event_id = cpc_projects_add_task_event($project_id, $task_id, $actor_id, $event_type, $message);
 
-    do_action('cpc_projects_task_event', $event_type, $project_id, $task_id, $actor_id, $recipients, $message);
+    do_action('cpc_projects_task_event', $event_type, $project_id, $task_id, $actor_id, $recipients, $message, $event_id, (int)$comment_id);
 }
 
 function cpc_projects_add_task_event($project_id, $task_id, $user_id, $event_type, $message = '') {

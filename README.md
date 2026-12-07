@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](README.en.md)
 
-[![Version](https://img.shields.io/badge/Version-1.2.3-2271b1?style=flat-square)](readme.txt)
+[![Version](https://img.shields.io/badge/Version-1.2.4-2271b1?style=flat-square)](readme.txt)
 ![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4?style=flat-square&logo=php&logoColor=white)
 ![WordPress](https://img.shields.io/badge/WordPress-bis%207.1.4-21759b?style=flat-square&logo=wordpress&logoColor=white)
 ![ClassicPress](https://img.shields.io/badge/ClassicPress-2.7.4-03768e?style=flat-square)
@@ -61,6 +61,21 @@ Unter **PS Community → Einstellungen → Funktionen** aktivierst Du genau die 
 
 Profile, Aktivität, Avatare, Freundschaften, Benachrichtigungen, Foren, Mitgliederverzeichnis und Einladungen sind bei einer frischen Installation standardmäßig aktiv. Medien, Dokumente, Projekte und Gruppen können passend zum Einsatzzweck zugeschaltet werden.
 
+## Community-Elemente für Upfront
+
+Im Upfront-Editor findest Du unter **Plugins** die Elemente **Mitglieder**, **Profil**,
+**Aktivitäten**, **Gruppen** und **Freunde**. Du kannst sie im Positionsraster
+platzieren und über Presets, Farben, Schrift, Rahmen und eigenes CSS gestalten.
+Der Editor zeigt die echten Community-Inhalte mit derselben Darstellung wie auf
+der Website. Änderungen an Anzahl und Presets werden direkt sichtbar. Formulare
+und Links bleiben beim Gestalten ohne Funktion, damit Du nicht versehentlich
+Beiträge absendest oder die Bearbeitung verlässt. Die Community-Einstellungen
+und Berechtigungen gelten weiterhin; das jeweilige Modul muss aktiviert sein.
+
+Für Profil-Tabs und Mitgliederlinks muss die Profilseite in PS Community eingerichtet
+sein. Verwende Profil und Aktivitäten möglichst nicht mehrfach auf derselben Seite,
+da die Community-Oberfläche dort gemeinsame Bedienelemente verwendet.
+
 ## Schnellstart
 
 ### Voraussetzungen
@@ -77,6 +92,20 @@ Profile, Aktivität, Avatare, Freundschaften, Benachrichtigungen, Foren, Mitglie
 4. Wähle unter **PS Community → Einstellungen → Funktionen** Deine Module aus.
 5. Prüfe unter **Einstellungen → Permalinks** einmal die Permalink-Struktur.
 6. Ergänze bei Bedarf weitere Seiten mit den unten aufgeführten Shortcodes.
+
+### Browser-Benachrichtigungen
+
+Optional kann PS Community den Web-Push-Dienst des PSOURCE Managers nutzen. Aktiviere dort das Tool **Web-Push** und wähle anschließend unter **PS Community → Integrationen → PSOURCE Push Management** die gewünschten Bereiche: öffentliche Wall, persönliche Benachrichtigungen, Gruppenveranstaltungen, Projekte und Forum. Alle Bereiche sind zunächst ausgeschaltet. Auf einer zugänglichen Seite oder in einem shortcodefähigen Widget ermöglicht `[psource_push_management_settings]` angemeldeten Mitgliedern, Kanäle für ihren Browser selbst zu abonnieren. Die Browserfreigabe wird erst nach Auswahl und Speichern angefragt.
+
+Die Kanäle und Einstellungen gelten pro Website, auch in Multisite. Nur aktive Community-Module stellen Kanäle bereit; Gruppenveranstaltungen benötigen außerdem PS Events und aktive Gruppen. Gruppenbezogene Push-Nachrichten setzen eine aktive Gruppenmitgliedschaft voraus, außer bei öffentlichen Gruppenforen. Die öffentliche Wall benötigt eine aktivierte Wall und eine veröffentlichte, für das Mitglied zugängliche Wall-Seite. Der ältere Wall-Push-Hook bleibt unabhängig von dieser Integration erhalten.
+
+Push für Projekte erreicht Abonnenten mit aktuellem Zugriff auf das Projekt, bei Gruppenprojekten nur aktive Gruppenmitglieder; bestehende E-Mail- und interne Benachrichtigungseinstellungen steuern diese Push-Abos nicht. Persönliche Benachrichtigungen werden nur ihrem Empfänger als neutraler Hinweis angezeigt und öffnen die Startseite. Wenn dieselbe Aktivität mehrere abonnierte Bereiche betrifft, können mehrere Hinweise entstehen. Nur veröffentlichte Forumsthemen und freigegebene Antworten werden berücksichtigt. Bei einem zusätzlichen Filter `user_can_see_forum_filter` werden Forum-Pushs vorsorglich nicht versendet. Gleiches gilt für Wall-Pushs bei zusätzlichen Filtern `cpc_activity_visibility_levels_base_filter` oder `cpc_activity_visibility_levels_filter`: Deren Prüfung kann im Hintergrund vom aktuellen Benutzer abhängen.
+
+Für normale Foren muss eine veröffentlichte, für den Empfänger zugängliche Forumseite zugeordnet sein. Gruppenveranstaltungen werden bei ihrer Veröffentlichung gemeldet, nicht bei jeder späteren Bearbeitung. Ein Push zu einer gelöschten Projektaufgabe ist nur möglich, solange das zugehörige Aufgabenereignis und das Projekt noch vorhanden sind und das Projekt zugänglich bleibt.
+
+Der Manager überträgt nur ein leeres Signal; die wartenden Ereignisse enthalten Kennungen und keine Nachrichtentexte. Inhalte und Rechte werden vor Versand und Anzeige erneut geprüft. Die Community-Integration zeigt auch bei aktivierter Manager-Vorschau nur neutrale Texte. Nach einem bereits versendeten Signal kann der Browser bei fehlendem Zugriff noch einen allgemeinen Hinweis anzeigen, aber keine geschützten Inhalte. HTTPS, Browser-Unterstützung und ein funktionierender Cron sind erforderlich. Weitere Hinweise zu Einrichtung, Datenschutz und Zustellung stehen in der Web-Push-Dokumentation des Managers.
+
+Die eigenständigen Integrationstests lassen sich mit `php tests/psource-push-settings.php` und `php tests/psource-push-integration.php` ausführen. Der zweite Test benötigt den Manager als Nachbarverzeichnis und meldet sonst ausdrücklich, dass er übersprungen wurde. Beide simulieren ClassicPress und ersetzen keinen echten Browser- und Multisite-Test.
 
 ## Die wichtigsten Shortcodes
 

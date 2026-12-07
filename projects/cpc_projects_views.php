@@ -77,6 +77,21 @@ function cpc_projects_get_project_url($project_id) {
     return get_permalink($project_id);
 }
 
+function cpc_projects_get_task_section_url($project_id, $task_id = 0) {
+    $project_url = cpc_projects_get_project_url($project_id);
+    if ($project_url === '') {
+        return '';
+    }
+
+    $url = add_query_arg('cpc_project_section', 'tasks', $project_url);
+    $task_id = (int)$task_id;
+    if ($task_id > 0) {
+        $url .= '#cpc-project-task-'.$task_id;
+    }
+
+    return $url;
+}
+
 function cpc_projects_render_events_html($project_id, $limit = 60) {
     $project_id = (int)$project_id;
     $limit = max(1, min(300, (int)$limit));
@@ -146,25 +161,35 @@ function cpc_projects_render_single_project_html($project_id, $args = array()) {
 
     $can_manage = cpc_projects_user_can_manage_project($project_id);
     $progress   = cpc_projects_get_task_progress($project_id);
+    $active_section = isset($_GET['cpc_project_section']) && is_string($_GET['cpc_project_section'])
+        ? sanitize_key(wp_unslash($_GET['cpc_project_section']))
+        : 'overview';
+    $valid_sections = array('overview', 'tasks', 'activity');
+    if ($can_manage) {
+        $valid_sections[] = 'settings';
+    }
+    if (!in_array($active_section, $valid_sections, true)) {
+        $active_section = 'overview';
+    }
 
     $events_html = cpc_projects_render_events_html($project_id, 60);
 
     $html = '';
     if (!empty($args['back_url'])) {
-        $html .= '<p class="cpc_projects_back_link"><a href="' . esc_url($args['back_url']) . '">&larr; ' . esc_html__('Alle Projekte', 'cp-community') . '</a></p>';
+        $html .= '<p class="cpc_projects_back_link"><a href="' . esc_url($args['back_url']) . '">&larr; ' . esc_html__('Zurück zu allen Projekten', 'cp-community') . '</a></p>';
     }
     $html .= '<div class="cpc_projects_single" data-project-id="' . (int)$project_id . '">';
     $html .= '<h2 class="cpc_projects_single_title">' . esc_html(get_the_title($project_id)) . '</h2>';
     $html .= '<div class="cpc_projects_single_nav">';
-    $html .= '<button type="button" class="cpc_projects_single_nav_link is-active" data-target="overview">' . esc_html__('Uebersicht', 'cp-community') . '</button>';
-    $html .= '<button type="button" class="cpc_projects_single_nav_link" data-target="tasks">' . esc_html__('Tasks', 'cp-community') . '</button>';
-    $html .= '<button type="button" class="cpc_projects_single_nav_link" data-target="activity">' . esc_html__('Aktivitaet', 'cp-community') . '</button>';
+    $html .= '<button type="button" class="cpc_projects_single_nav_link'.($active_section === 'overview' ? ' is-active' : '').'" data-target="overview">' . esc_html__('Projektübersicht', 'cp-community') . '</button>';
+    $html .= '<button type="button" class="cpc_projects_single_nav_link'.($active_section === 'tasks' ? ' is-active' : '').'" data-target="tasks">' . esc_html__('Aufgaben', 'cp-community') . '</button>';
+    $html .= '<button type="button" class="cpc_projects_single_nav_link'.($active_section === 'activity' ? ' is-active' : '').'" data-target="activity">' . esc_html__('Projektänderungen', 'cp-community') . '</button>';
     if ($can_manage) {
-        $html .= '<button type="button" class="cpc_projects_single_nav_link" data-target="settings">' . esc_html__('Einstellungen', 'cp-community') . '</button>';
+        $html .= '<button type="button" class="cpc_projects_single_nav_link'.($active_section === 'settings' ? ' is-active' : '').'" data-target="settings">' . esc_html__('Einstellungen', 'cp-community') . '</button>';
     }
     $html .= '</div>';
 
-    $html .= '<section class="cpc_projects_single_section is-active" data-section="overview">';
+    $html .= '<section class="cpc_projects_single_section'.($active_section === 'overview' ? ' is-active' : '').'" data-section="overview">';
     if ((int)$progress['total'] > 0) {
         $html .= '<div class="cpc_projects_ataglance">';
         $html .= '<div class="cpc_projects_ataglance_item"><span class="cpc_projects_ataglance_num">' . (int)$progress['total'] . '</span><span class="cpc_projects_ataglance_label">' . esc_html__('Gesamt', 'cp-community') . '</span></div>';
@@ -176,17 +201,17 @@ function cpc_projects_render_single_project_html($project_id, $args = array()) {
     $html .= '<div class="cpc_projects_single_content">' . wp_kses_post($project->post_content) . '</div>';
     $html .= '</section>';
 
-    $html .= '<section class="cpc_projects_single_section" data-section="tasks">';
+    $html .= '<section class="cpc_projects_single_section'.($active_section === 'tasks' ? ' is-active' : '').'" data-section="tasks">';
     $html .= cpc_projects_render_task_panel($project_id);
     $html .= '</section>';
 
-    $html .= '<section class="cpc_projects_single_section" data-section="activity">';
+    $html .= '<section class="cpc_projects_single_section'.($active_section === 'activity' ? ' is-active' : '').'" data-section="activity">';
     $html .= $events_html;
     $html .= '</section>';
 
     if ($can_manage) {
         $current_status = cpc_projects_get_status($project_id);
-        $html .= '<section class="cpc_projects_single_section" data-section="settings">';
+        $html .= '<section class="cpc_projects_single_section'.($active_section === 'settings' ? ' is-active' : '').'" data-section="settings">';
         $html .= '<div class="cpc_projects_settings_panel">';
         $html .= '<div class="cpc_projects_settings_notice" style="display:none"></div>';
         $html .= '<form class="cpc_projects_settings_form" data-project-id="' . (int)$project_id . '">';
@@ -336,29 +361,30 @@ function cpc_projects_render_task_panel($project_id) {
     $assignable_labels = cpc_projects_get_assignable_user_labels($assignable_users);
 
     $html = '';
-    $html .= '<div class="cpc_projects_task_panel" data-project-id="'.(int)$project_id.'">';
-    $html .= '<h5 class="cpc_projects_task_heading">'.esc_html__('Tasks', 'cp-community').'</h5>';
+    $task_heading_id = 'cpc-project-tasks-heading-'.(int)$project_id;
+    $html .= '<section class="cpc_projects_task_panel" data-project-id="'.(int)$project_id.'" aria-labelledby="'.esc_attr($task_heading_id).'">';
+    $html .= '<h3 class="cpc_projects_task_heading" id="'.esc_attr($task_heading_id).'">'.esc_html__('Aufgaben', 'cp-community').'</h3>';
 
     // Compact filter bar
     $html .= '<div class="cpc_projects_task_filters_bar">';
-    $html .= '<input type="text" class="cpc_projects_task_filter_text" placeholder="'.esc_attr__('Suchen...', 'cp-community').'" />';
+    $html .= '<input type="text" class="cpc_projects_task_filter_text" placeholder="'.esc_attr__('Aufgaben suchen', 'cp-community').'" />';
     $html .= '<select class="cpc_projects_task_filter_status">';
     $html .= '<option value="all">'.esc_html__('Status', 'cp-community').'</option>';
     $html .= '<option value="open" selected="selected">'.esc_html__('Offen', 'cp-community').'</option>';
     $html .= '<option value="done">'.esc_html__('Erledigt', 'cp-community').'</option>';
     $html .= '</select>';
     $html .= '<select class="cpc_projects_task_filter_priority">';
-    $html .= '<option value="all">'.esc_html__('Priorität', 'cp-community').'</option>';
+    $html .= '<option value="all">'.esc_html__('Dringlichkeit', 'cp-community').'</option>';
     $html .= '<option value="1">'.esc_html__('Normal', 'cp-community').'</option>';
     $html .= '<option value="2">'.esc_html__('Hoch', 'cp-community').'</option>';
     $html .= '<option value="3">'.esc_html__('Kritisch', 'cp-community').'</option>';
     $html .= '</select>';
     $html .= '<select class="cpc_projects_task_filter_overdue">';
-    $html .= '<option value="0">'.esc_html__('Fristen', 'cp-community').'</option>';
-    $html .= '<option value="1">'.esc_html__('Überfällig', 'cp-community').'</option>';
+    $html .= '<option value="0">'.esc_html__('Fälligkeit', 'cp-community').'</option>';
+    $html .= '<option value="1">'.esc_html__('Frist überschritten', 'cp-community').'</option>';
     $html .= '</select>';
     $html .= '<select class="cpc_projects_task_filter_assignee">';
-    $html .= '<option value="all">'.esc_html__('Zugewiesen', 'cp-community').'</option>';
+    $html .= '<option value="all">'.esc_html__('Verantwortliche Person', 'cp-community').'</option>';
     foreach ($assignable_labels as $uid => $label) {
         $html .= '<option value="'.(int)$uid.'">'.esc_html($label).'</option>';
     }
@@ -366,32 +392,32 @@ function cpc_projects_render_task_panel($project_id) {
     $html .= '</div>';
 
     if ($can_manage) {
-        $html .= '<button type="button" class="cpc_projects_delete_completed_tasks cpc_projects_inline_link">'.esc_html__('Erledigte Tasks loeschen', 'cp-community').'</button>';
+        $html .= '<button type="button" class="cpc_projects_delete_completed_tasks cpc_projects_inline_link">'.esc_html__('Erledigte Aufgaben löschen', 'cp-community').'</button>';
         $html .= '<details class="cpc_projects_task_form_toggle" style="margin-bottom:12px;">';
-        $html .= '<summary class="cpc_button cpc_projects_task_form_summary">'.esc_html__('+ Task hinzufuegen', 'cp-community').'</summary>';
+        $html .= '<summary class="cpc_button cpc_projects_task_form_summary">'.esc_html__('+ Aufgabe hinzufügen', 'cp-community').'</summary>';
         $html .= '<form class="cpc_projects_task_form" data-project-id="'.(int)$project_id.'" style="margin-top:12px;">';
         $html .= '<div class="cpc_projects_task_form_row">';
         $html .= '<div class="cpc_projects_task_field">';
         $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Titel', 'cp-community').'</label>';
-        $html .= '<input type="text" name="title" placeholder="'.esc_attr__('Task-Titel', 'cp-community').'" required />';
+        $html .= '<input type="text" name="title" placeholder="'.esc_attr__('Aufgabentitel', 'cp-community').'" required />';
         $html .= '</div>';
         $html .= '<div class="cpc_projects_task_field">';
-        $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Prioritaet', 'cp-community').'</label>';
+        $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Dringlichkeit', 'cp-community').'</label>';
         $html .= '<select name="priority">';
         $html .= '<option value="1">'.esc_html__('Normal', 'cp-community').'</option>';
         $html .= '<option value="2">'.esc_html__('Hoch', 'cp-community').'</option>';
         $html .= '<option value="3">'.esc_html__('Kritisch', 'cp-community').'</option>';
         $html .= '</select>';
         $html .= '</div>';
-        $html .= '<button type="submit" class="cpc_button cpc_projects_add_task_btn">'.esc_html__('Task hinzufuegen', 'cp-community').'</button>';
+        $html .= '<button type="submit" class="cpc_button cpc_projects_add_task_btn">'.esc_html__('Aufgabe hinzufügen', 'cp-community').'</button>';
         $html .= '</div>';
         $html .= '<div class="cpc_projects_task_form_row cpc_projects_task_form_row_secondary">';
         $html .= '<div class="cpc_projects_task_field">';
-        $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Deadline', 'cp-community').'</label>';
-        $html .= '<input type="datetime-local" name="deadline" placeholder="'.esc_attr__('Deadline', 'cp-community').'" value="'.esc_attr(cpc_projects_get_default_deadline_datetime()).'" />';
+        $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Fälligkeitsdatum', 'cp-community').'</label>';
+        $html .= '<input type="datetime-local" name="deadline" aria-label="'.esc_attr__('Fälligkeitsdatum', 'cp-community').'" value="'.esc_attr(cpc_projects_get_default_deadline_datetime()).'" />';
         $html .= '</div>';
         $html .= '<div class="cpc_projects_task_field">';
-        $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Zuweisen an', 'cp-community').'</label>';
+        $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Verantwortliche Personen', 'cp-community').'</label>';
         $html .= '<select name="assigned_user_ids[]" multiple class="cpc_projects_task_assignees">';
         foreach ($assignable_labels as $uid => $label) {
             $html .= '<option value="'.(int)$uid.'">'.esc_html($label).'</option>';
@@ -399,7 +425,7 @@ function cpc_projects_render_task_panel($project_id) {
         $html .= '</select>';
         $html .= '</div>';
         $html .= '</div>';
-        $html .= '<div class="cpc_projects_task_hint">'.esc_html__('Zuweisung (Mehrfachauswahl moeglich)', 'cp-community').'</div>';
+        $html .= '<div class="cpc_projects_task_hint">'.esc_html__('Mehrere Personen können verantwortlich sein.', 'cp-community').'</div>';
         $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Beschreibung', 'cp-community').'</label>';
         $html .= '<textarea name="description" rows="2" placeholder="'.esc_attr__('Kurzbeschreibung (optional)', 'cp-community').'"></textarea>';
         if (cpc_projects_task_comment_attachments_enabled()) {
@@ -414,7 +440,7 @@ function cpc_projects_render_task_panel($project_id) {
 
     $html .= '<div class="cpc_projects_tasks_list" data-project-id="'.(int)$project_id.'">';
     if (empty($tasks)) {
-        $html .= '<p class="cpc_projects_no_tasks">'.esc_html__('Noch keine Tasks vorhanden.', 'cp-community').'</p>';
+        $html .= '<p class="cpc_projects_no_tasks">'.esc_html__('Noch keine Aufgaben vorhanden.', 'cp-community').'</p>';
     } else {
         $html .= '<div class="cpc_projects_tasks_items">';
         foreach ($tasks as $task) {
@@ -424,15 +450,20 @@ function cpc_projects_render_task_panel($project_id) {
             $task_assigned_csv = implode(',', array_map('intval', cpc_projects_get_task_assigned_user_ids($task)));
             $deadline_ts = !empty($task->deadline) ? (int)strtotime((string)$task->deadline) : 0;
             $is_overdue = ($deadline_ts > 0 && !$is_done && $deadline_ts < current_time('timestamp', 1)) ? '1' : '0';
-            $html .= '<div id="cpc-project-task-'.(int)$task->id.'" class="'.esc_attr($item_class).'" data-task-id="'.(int)$task->id.'" data-task-status="'.esc_attr($is_done ? 'done' : 'open').'" data-task-title="'.esc_attr($task_title_attr).'" data-task-priority="'.(int)$task->priority.'" data-task-assigned="'.esc_attr($task_assigned_csv).'" data-task-overdue="'.esc_attr($is_overdue).'">';
+            $html .= '<article id="cpc-project-task-'.(int)$task->id.'" class="'.esc_attr($item_class).'" data-task-id="'.(int)$task->id.'" data-task-status="'.esc_attr($is_done ? 'done' : 'open').'" data-task-title="'.esc_attr($task_title_attr).'" data-task-priority="'.(int)$task->priority.'" data-task-assigned="'.esc_attr($task_assigned_csv).'" data-task-overdue="'.esc_attr($is_overdue).'">';
+            $html .= '<header class="cpc_projects_task_item_header"><div class="cpc_projects_task_item_primary">';
             if ($can_manage) {
                 $html .= '<button type="button" class="cpc_projects_task_toggle cpc_projects_inline_link" data-task-id="'.(int)$task->id.'" data-next-status="'.esc_attr($is_done ? 'open' : 'done').'">'.esc_html($is_done ? __('Als offen markieren', 'cp-community') : __('Als erledigt markieren', 'cp-community')).'</button>';
             } else {
                 $html .= '<span class="cpc_projects_task_completion_state">'.esc_html($is_done ? __('Erledigt', 'cp-community') : __('Offen', 'cp-community')).'</span>';
             }
-            $html .= '<span class="cpc_projects_task_title">'.esc_html($task->title).'</span>';
+            $html .= '<h4 class="cpc_projects_task_title">'.esc_html($task->title).'</h4></div>';
+            $html .= '<div class="cpc_projects_task_item_badges">';
             $html .= '<span class="cpc_projects_task_priority priority-'.(int)$task->priority.'">'.esc_html(cpc_projects_render_task_priority_label($task->priority)).'</span>';
-            $html .= '<span class="cpc_projects_task_status status-'.esc_attr($is_done ? 'done' : 'open').'">'.esc_html($is_done ? __('Erledigt', 'cp-community') : __('Offen', 'cp-community')).'</span>';
+            if ($can_manage) {
+                $html .= '<span class="cpc_projects_task_status status-'.esc_attr($is_done ? 'done' : 'open').'">'.esc_html($is_done ? __('Erledigt', 'cp-community') : __('Offen', 'cp-community')).'</span>';
+            }
+            $html .= '</div></header>';
 
             $task_meta_bits = array();
             if (!empty($task->deadline)) {
@@ -442,11 +473,11 @@ function cpc_projects_render_task_panel($project_id) {
                 if ($deadline_ts_meta > $now_ts_meta && !$is_done) {
                     $countdown_str = sprintf(__('(%s verbleibend)', 'cp-community'), human_time_diff($now_ts_meta, $deadline_ts_meta));
                 } elseif ($deadline_ts_meta <= $now_ts_meta && !$is_done) {
-                    $countdown_str = __('(UEBERFAELLIG)', 'cp-community');
+                    $countdown_str = __('(überfällig)', 'cp-community');
                 } else {
                     $countdown_str = '';
                 }
-                $task_meta_bits[] = sprintf(__('Faellig: %s', 'cp-community'), $deadline_date_str.(($countdown_str !== '') ? ' '.$countdown_str : ''));
+                $task_meta_bits[] = sprintf(__('Fällig am %s', 'cp-community'), $deadline_date_str.(($countdown_str !== '') ? ' '.$countdown_str : ''));
             }
             $task_assigned_ids = cpc_projects_get_task_assigned_user_ids($task);
             if (!empty($task_assigned_ids)) {
@@ -458,11 +489,15 @@ function cpc_projects_render_task_panel($project_id) {
                     }
                 }
                 if (!empty($assigned_names)) {
-                    $task_meta_bits[] = sprintf(__('Zugewiesen: %s', 'cp-community'), implode(', ', $assigned_names));
+                    $task_meta_bits[] = sprintf(__('Zuständig: %s', 'cp-community'), implode(', ', $assigned_names));
                 }
             }
             if (!empty($task_meta_bits)) {
-                $html .= '<div class="cpc_projects_task_meta">'.esc_html(implode(' | ', $task_meta_bits)).'</div>';
+                $html .= '<ul class="cpc_projects_task_meta">';
+                foreach ($task_meta_bits as $task_meta_bit) {
+                    $html .= '<li>'.esc_html($task_meta_bit).'</li>';
+                }
+                $html .= '</ul>';
             }
 
             if (!empty($task->description)) {
@@ -483,22 +518,22 @@ function cpc_projects_render_task_panel($project_id) {
                 $html .= '<form class="cpc_projects_task_edit_form" data-project-id="'.(int)$project_id.'" data-task-id="'.(int)$task->id.'" style="display:none">';
                 $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Titel', 'cp-community').'</label>';
                 $html .= '<input type="text" name="title" value="'.esc_attr((string)$task->title).'" required />';
-                $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Prioritaet', 'cp-community').'</label>';
+                $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Dringlichkeit', 'cp-community').'</label>';
                 $html .= '<select name="priority">';
                 $html .= '<option value="1" '.selected((int)$task->priority, 1, false).'>'.esc_html__('Normal', 'cp-community').'</option>';
                 $html .= '<option value="2" '.selected((int)$task->priority, 2, false).'>'.esc_html__('Hoch', 'cp-community').'</option>';
                 $html .= '<option value="3" '.selected((int)$task->priority, 3, false).'>'.esc_html__('Kritisch', 'cp-community').'</option>';
                 $html .= '</select>';
-                $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Deadline', 'cp-community').'</label>';
+                $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Fälligkeitsdatum', 'cp-community').'</label>';
                 $html .= '<input type="datetime-local" name="deadline" value="'.esc_attr($deadline_value).'" />';
-                $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Zuweisen an', 'cp-community').'</label>';
+                $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Verantwortliche Personen', 'cp-community').'</label>';
                 $html .= '<select name="assigned_user_ids[]" multiple class="cpc_projects_task_assignees">';
                 foreach ($assignable_labels as $uid => $label) {
                     $is_selected = in_array((int)$uid, $task_assigned_ids, true);
                     $html .= '<option value="'.(int)$uid.'" '.selected($is_selected, true, false).'>'.esc_html($label).'</option>';
                 }
                 $html .= '</select>';
-                $html .= '<div class="cpc_projects_task_hint">'.esc_html__('Zuweisung (Mehrfachauswahl moeglich)', 'cp-community').'</div>';
+                $html .= '<div class="cpc_projects_task_hint">'.esc_html__('Mehrere Personen können verantwortlich sein.', 'cp-community').'</div>';
                 $html .= '<label class="cpc_projects_task_field_label">'.esc_html__('Beschreibung', 'cp-community').'</label>';
                 $html .= '<textarea name="description" rows="2">'.esc_textarea((string)$task->description).'</textarea>';
                 if (cpc_projects_task_comment_attachments_enabled()) {
@@ -578,78 +613,83 @@ function cpc_projects_render_task_panel($project_id) {
             }
             $html .= '</div>';
 
-            $html .= '<div class="cpc_projects_task_comments" data-task-id="'.(int)$task->id.'">';
-            $html .= '<h6 class="cpc_projects_discussion_heading">'.esc_html__('Diskussion', 'cp-community').'</h6>';
-            if (!empty($comments)) {
-                $html .= '<ul class="cpc_projects_task_comment_list">';
-                foreach ($comments as $comment) {
-                    $author_name = $comment->comment_author ? $comment->comment_author : __('Mitglied', 'cp-community');
-                    $time = sprintf(__('vor %s', 'cp-community'), human_time_diff(strtotime($comment->comment_date_gmt), current_time('timestamp', 1)));
-                    $html .= '<li class="cpc_projects_task_comment_item">';
-                    $html .= '<div class="cpc_projects_task_comment_layout">';
-                    $html .= '<div class="cpc_projects_task_comment_avatar">'.get_avatar((int)$comment->user_id, 34).'</div>';
-                    $html .= '<div class="cpc_projects_task_comment_content">';
-                    $current_uid_comment = get_current_user_id();
-                    $can_delete_comment  = $can_manage || ((int)$comment->user_id === $current_uid_comment && $current_uid_comment > 0);
-                    $html .= '<div class="cpc_projects_task_comment_meta">';
-                    $html .= '<span><strong>'.esc_html($author_name).'</strong> <span>'.esc_html($time).'</span></span>';
-                    if ($can_delete_comment) {
-                        $html .= '<button type="button" class="cpc_projects_comment_delete cpc_projects_inline_link" data-comment-id="'.(int)$comment->comment_ID.'">'.esc_html__('Loeschen', 'cp-community').'</button>';
-                    }
-                    $html .= '</div>';
-                    $html .= '<div class="cpc_projects_task_comment_text">'.esc_html(wp_strip_all_tags((string)$comment->comment_content)).'</div>';
-
-                    $attachment_ids = cpc_projects_get_comment_attachment_ids((int)$comment->comment_ID);
-                    if (!empty($attachment_ids)) {
-                        $html .= '<div class="cpc_projects_task_comment_attachments">';
-                        foreach ($attachment_ids as $attachment_id) {
-                            $file_url = wp_get_attachment_url($attachment_id);
-                            if (!$file_url) {
-                                continue;
-                            }
-                            $file_name = get_the_title($attachment_id);
-                            if ($file_name === '') {
-                                $file_name = basename((string)$file_url);
-                            }
-                            $html .= '<a class="cpc_projects_task_comment_attachment" href="'.esc_url($file_url).'" target="_blank" rel="noopener">'.esc_html($file_name).'</a>';
-                            if (cpc_projects_user_can_delete_comment_attachment($attachment_id, get_current_user_id())) {
-                                $html .= '<button type="button" class="cpc_projects_comment_attachment_delete cpc_projects_inline_link" data-attachment-id="'.(int)$attachment_id.'">'.esc_html__('Datei loeschen', 'cp-community').'</button>';
-                            }
+            $can_comment = is_user_logged_in() && cpc_projects_user_can_view_project($project_id);
+            if (!empty($comments) || $can_comment) {
+                $html .= '<div class="cpc_projects_task_comments" data-task-id="'.(int)$task->id.'">';
+                $html .= '<h5 class="cpc_projects_discussion_heading">'.esc_html__('Kommentare zur Aufgabe', 'cp-community').'</h5>';
+                if (!empty($comments)) {
+                    $html .= '<ul class="cpc_projects_task_comment_list">';
+                    foreach ($comments as $comment) {
+                        $author_name = $comment->comment_author ? $comment->comment_author : __('Mitglied', 'cp-community');
+                        $time = sprintf(__('vor %s', 'cp-community'), human_time_diff(strtotime($comment->comment_date_gmt), current_time('timestamp', 1)));
+                        $html .= '<li class="cpc_projects_task_comment_item">';
+                        $html .= '<div class="cpc_projects_task_comment_layout">';
+                        $html .= '<div class="cpc_projects_task_comment_avatar">'.get_avatar((int)$comment->user_id, 34).'</div>';
+                        $html .= '<div class="cpc_projects_task_comment_content">';
+                        $current_uid_comment = get_current_user_id();
+                        $can_delete_comment  = $can_manage || ((int)$comment->user_id === $current_uid_comment && $current_uid_comment > 0);
+                        $html .= '<div class="cpc_projects_task_comment_meta">';
+                        $html .= '<span><strong>'.esc_html($author_name).'</strong> <span>'.esc_html($time).'</span></span>';
+                        if ($can_delete_comment) {
+                            $html .= '<button type="button" class="cpc_projects_comment_delete cpc_projects_inline_link" data-comment-id="'.(int)$comment->comment_ID.'">'.esc_html__('Loeschen', 'cp-community').'</button>';
                         }
                         $html .= '</div>';
+                        $html .= '<div class="cpc_projects_task_comment_text">'.esc_html(wp_strip_all_tags((string)$comment->comment_content)).'</div>';
+
+                        $attachment_ids = cpc_projects_get_comment_attachment_ids((int)$comment->comment_ID);
+                        if (!empty($attachment_ids)) {
+                            $html .= '<div class="cpc_projects_task_comment_attachments">';
+                            foreach ($attachment_ids as $attachment_id) {
+                                $file_url = wp_get_attachment_url($attachment_id);
+                                if (!$file_url) {
+                                    continue;
+                                }
+                                $file_name = get_the_title($attachment_id);
+                                if ($file_name === '') {
+                                    $file_name = basename((string)$file_url);
+                                }
+                                $html .= '<a class="cpc_projects_task_comment_attachment" href="'.esc_url($file_url).'" target="_blank" rel="noopener">'.esc_html($file_name).'</a>';
+                                if (cpc_projects_user_can_delete_comment_attachment($attachment_id, get_current_user_id())) {
+                                    $html .= '<button type="button" class="cpc_projects_comment_attachment_delete cpc_projects_inline_link" data-attachment-id="'.(int)$attachment_id.'">'.esc_html__('Datei loeschen', 'cp-community').'</button>';
+                                }
+                            }
+                            $html .= '</div>';
+                        }
+
+                        $html .= '</div>';
+                        $html .= '</div>';
+                        $html .= '</li>';
                     }
-
-                    $html .= '</div>';
-                    $html .= '</div>';
-                    $html .= '</li>';
+                    $html .= '</ul>';
                 }
-                $html .= '</ul>';
+
+                if ($can_comment) {
+                    $html .= '<form method="post" action="" class="cpc_projects_task_comment_form" data-project-id="'.(int)$project_id.'" data-task-id="'.(int)$task->id.'">';
+                    $html .= '<textarea name="comment" rows="2" maxlength="1500" placeholder="'.esc_attr__('Kommentar schreiben...', 'cp-community').'" required></textarea>';
+                    if (cpc_projects_task_comment_attachments_enabled()) {
+                        $html .= '<input type="file" name="attachments[]" class="cpc_projects_task_comment_files" multiple />';
+                    }
+                    $html .= '<button type="submit" class="cpc_projects_inline_link">'.esc_html__('Kommentieren', 'cp-community').'</button>';
+                    $html .= '</form>';
+                }
+                $html .= '</div>';
             }
 
-            if (is_user_logged_in() && cpc_projects_user_can_view_project($project_id)) {
-                $html .= '<form method="post" action="" class="cpc_projects_task_comment_form" data-project-id="'.(int)$project_id.'" data-task-id="'.(int)$task->id.'">';
-                $html .= '<textarea name="comment" rows="2" maxlength="1500" placeholder="'.esc_attr__('Kommentar schreiben...', 'cp-community').'" required></textarea>';
-                if (cpc_projects_task_comment_attachments_enabled()) {
-                    $html .= '<input type="file" name="attachments[]" class="cpc_projects_task_comment_files" multiple />';
-                }
-                $html .= '<button type="submit" class="cpc_projects_inline_link">'.esc_html__('Kommentieren', 'cp-community').'</button>';
-                $html .= '</form>';
-            }
-            $html .= '</div>';
-
-            $html .= '</div>';
+            $html .= '</article>';
         }
         $html .= '</div>';
         $html .= '<p class="cpc_projects_no_tasks cpc_projects_no_tasks_filtered" style="display:none">'.esc_html__('Keine passenden Tasks gefunden.', 'cp-community').'</p>';
     }
     $html .= '</div>';
-    $html .= '</div>';
+    $html .= '</section>';
 
     return $html;
 }
 
-function cpc_projects_render_project_progress($project_id) {
-    $stats = cpc_projects_get_task_progress($project_id);
+function cpc_projects_render_project_progress($project_id, $stats = null) {
+    if (!is_array($stats)) {
+        $stats = cpc_projects_get_task_progress($project_id);
+    }
     if ((int)$stats['total'] <= 0) {
         return '';
     }
@@ -661,7 +701,7 @@ function cpc_projects_render_project_progress($project_id) {
     $html .= '</div>';
     $html .= '<div class="cpc_projects_progress_meta">';
     $html .= sprintf(
-        esc_html__('%1$s Tasks, %2$s%% erledigt (%3$s offen)', 'cp-community'),
+        esc_html__('%1$s Aufgaben, %2$s%% erledigt (%3$s offen)', 'cp-community'),
         (int)$stats['total'],
         (int)$stats['progress'],
         (int)$stats['remaining']
@@ -669,6 +709,69 @@ function cpc_projects_render_project_progress($project_id) {
     $html .= '</div>';
     $html .= '</div>';
 
+    return $html;
+}
+
+function cpc_projects_render_project_next_tasks($project_id, $stats, $tasks) {
+    $html = '<section class="cpc_projects_next_tasks">';
+    $html .= '<h5>'.esc_html__('Nächste Schritte', 'cp-community').'</h5>';
+
+    if ((int)$stats['total'] === 0) {
+        $html .= '<p>'.esc_html__('Für dieses Projekt sind noch keine Aufgaben geplant.', 'cp-community').'</p>';
+    } elseif ((int)$stats['remaining'] === 0) {
+        $html .= '<p>'.esc_html__('Alle Aufgaben sind erledigt.', 'cp-community').'</p>';
+    } elseif (empty($tasks)) {
+        $html .= '<p>'.esc_html__('Die offenen Aufgaben konnten nicht geladen werden.', 'cp-community').'</p>';
+    } else {
+        $html .= '<ul class="cpc_projects_next_tasks_list">';
+        foreach ($tasks as $task) {
+            $task_url = cpc_projects_get_task_section_url($project_id, (int)$task->id);
+            $html .= '<li class="cpc_projects_next_task">';
+            if ($task_url !== '') {
+                $html .= '<a class="cpc_projects_next_task_title" href="'.esc_url($task_url).'">'.esc_html($task->title).'</a>';
+            } else {
+                $html .= '<span class="cpc_projects_next_task_title">'.esc_html($task->title).'</span>';
+            }
+
+            $details = array();
+            if (!empty($task->deadline)) {
+                $deadline_ts = strtotime((string)$task->deadline);
+                if ($deadline_ts) {
+                    $deadline_label = wp_date(get_option('date_format'), $deadline_ts);
+                    $is_overdue = $deadline_ts < current_time('timestamp', true);
+                    $details[] = $is_overdue
+                        ? sprintf(__('Überfällig seit %s', 'cp-community'), $deadline_label)
+                        : sprintf(__('Fällig am %s', 'cp-community'), $deadline_label);
+                }
+            }
+
+            $assigned_names = array();
+            foreach (cpc_projects_get_task_assigned_user_ids($task) as $assigned_id) {
+                $assigned_user = get_user_by('id', (int)$assigned_id);
+                if ($assigned_user) {
+                    $assigned_names[] = $assigned_user->display_name;
+                }
+            }
+            $details[] = !empty($assigned_names)
+                ? sprintf(__('Zuständig: %s', 'cp-community'), implode(', ', $assigned_names))
+                : __('Noch niemand zuständig', 'cp-community');
+
+            $html .= '<span class="cpc_projects_next_task_meta">'.esc_html(implode(' · ', $details)).'</span>';
+            $html .= '<span class="cpc_projects_next_task_priority priority-'.(int)$task->priority.'">'.esc_html(cpc_projects_render_task_priority_label($task->priority)).'</span>';
+            $html .= '</li>';
+        }
+        $html .= '</ul>';
+
+        $more_tasks = (int)$stats['remaining'] - count($tasks);
+        if ($more_tasks > 0) {
+            $html .= '<p class="cpc_projects_next_tasks_more">'.sprintf(
+                esc_html__('Und %d weitere offene Aufgaben.', 'cp-community'),
+                $more_tasks
+            ).'</p>';
+        }
+    }
+
+    $html .= '</section>';
     return $html;
 }
 
@@ -688,7 +791,7 @@ function cpc_projects_render_project_owner_line($project) {
 
     $line = '';
     $line .= '<div class="cpc_projects_card_owner">';
-    $line .= '<span class="cpc_projects_card_owner_label">'.esc_html__('Erstellt von', 'cp-community').'</span>';
+    $line .= '<span class="cpc_projects_card_owner_label">'.esc_html__('Angelegt von', 'cp-community').'</span>';
     if ($author_url !== '') {
         $line .= '<a class="cpc_projects_card_owner_link" href="'.esc_url($author_url).'">'.get_avatar($author_id, 24).'<span>'.esc_html($author_name).'</span></a>';
     } else {
@@ -700,7 +803,7 @@ function cpc_projects_render_project_owner_line($project) {
     if ($component === 'groups' && $component_id > 0) {
         $group = get_post($component_id);
         if ($group && $group->post_type === 'cpc_group') {
-            $line .= '<span class="cpc_projects_card_context_label">'.esc_html__('in', 'cp-community').'</span>';
+            $line .= '<span class="cpc_projects_card_context_label">'.esc_html__('Gruppe:', 'cp-community').'</span>';
             $group_link = function_exists('cpc_get_group_link') ? cpc_get_group_link($group->ID) : '';
             if ($group_link !== '') {
                 $line .= '<a class="cpc_projects_card_group_link" href="'.esc_url($group_link).'">'.esc_html($group->post_title).'</a>';
@@ -726,12 +829,19 @@ function cpc_projects_render_project_card($project, $args = array()) {
         'show_progress' => true,
         'show_status' => false,
         'show_tasks' => false,
+        'show_next_tasks' => false,
     ));
 
     $project_id = (int)$project->ID;
     $project_url = cpc_projects_get_project_url($project_id);
     $excerpt = wp_trim_words(wp_strip_all_tags((string)$project->post_content), 24);
     $status = cpc_projects_get_status($project_id);
+    $progress_stats = $args['show_progress'] || $args['show_next_tasks']
+        ? cpc_projects_get_task_progress($project_id)
+        : null;
+    $open_tasks = !empty($args['show_next_tasks']) && (int)$progress_stats['remaining'] > 0
+        ? cpc_projects_get_tasks($project_id, array('status' => 'open', 'limit' => 3))
+        : array();
     $status_labels = array(
         'public' => __('Oeffentlich', 'cp-community'),
         'members' => __('Nur Mitglieder', 'cp-community'),
@@ -748,18 +858,29 @@ function cpc_projects_render_project_card($project, $args = array()) {
     $html .= '</header>';
 
     if (!empty($args['show_progress'])) {
-        $progress = cpc_projects_render_project_progress($project_id);
+        $progress = cpc_projects_render_project_progress($project_id, $progress_stats);
         if ($progress !== '') {
             $html .= '<div class="cpc_projects_card_progress">'.$progress.'</div>';
         }
     }
+    if (!empty($args['show_next_tasks'])) {
+        $html .= cpc_projects_render_project_next_tasks($project_id, $progress_stats, $open_tasks);
+    }
     if ($excerpt !== '') {
         $html .= '<p class="cpc_projects_card_excerpt">'.esc_html($excerpt).'</p>';
     }
-    $html .= '<div class="cpc_projects_card_date">'.esc_html(get_the_date('', $project)).'</div>';
     $html .= '<div class="cpc_projects_card_footer">';
     $html .= cpc_projects_render_project_owner_line($project);
-    $html .= '<a class="cpc_projects_card_action" href="'.esc_url($project_url).'">'.esc_html__('Projekt oeffnen', 'cp-community').'</a>';
+    if (!empty($args['show_next_tasks'])) {
+        $action_url = !empty($open_tasks)
+            ? cpc_projects_get_task_section_url($project_id, (int)$open_tasks[0]->id)
+            : cpc_projects_get_task_section_url($project_id);
+        $action_label = __('Aufgaben ansehen', 'cp-community');
+    } else {
+        $action_url = $project_url;
+        $action_label = __('Projekt ansehen', 'cp-community');
+    }
+    $html .= '<a class="cpc_projects_card_action" href="'.esc_url($action_url).'">'.esc_html($action_label).'</a>';
     $html .= '</div>';
     if (!empty($args['show_tasks'])) {
         $html .= cpc_projects_render_task_panel($project_id);
@@ -774,11 +895,16 @@ function cpc_projects_render_profile_summary($projects, $user_id) {
     $name = $user ? $user->display_name : __('Mitglied', 'cp-community');
 
     $total = is_array($projects) ? count($projects) : 0;
-    return '<p class="cpc_projects_profile_summary">'.sprintf(
-        esc_html__('Es wurden %1$s Projekte fuer %2$s gefunden.', 'cp-community'),
-        '<strong>'.(int)$total.'</strong>',
-        '<strong>'.esc_html($name).'</strong>'
-    ).'</p>';
+    $project_count = sprintf(
+        _n('%s Projekt', '%s Projekte', $total, 'cp-community'),
+        number_format_i18n($total)
+    );
+
+    return '<div class="cpc_projects_profile_summary">'
+        .'<h3>'.esc_html__('Projektübersicht', 'cp-community').'</h3>'
+        .'<p><strong>'.esc_html($project_count).'</strong> '.sprintf(esc_html__('für %s', 'cp-community'), esc_html($name)).'</p>'
+        .'<p class="cpc_projects_profile_summary_hint">'.esc_html__('Fortschritt, offene Aufgaben und Zuständigkeiten auf einen Blick.', 'cp-community').'</p>'
+        .'</div>';
 }
 
 function cpc_projects_render_projects_list($projects, $args = array()) {
@@ -810,6 +936,7 @@ function cpc_projects_render_projects_list($projects, $args = array()) {
             'context' => $context,
             'show_progress' => true,
             'show_tasks' => !empty($args['show_tasks']),
+            'show_next_tasks' => in_array($context, array('profile', 'group'), true),
         ));
     }
 
@@ -858,9 +985,9 @@ function cpc_projects_render_profile_tab_content($html, $active_tab, $user_id, $
         'cpc_projects_participating_page',
     ), cpc_curPageURL()));
     $section_config = array(
-        'personal' => array(__('Persoenliche Projekte', 'cp-community'), 'cpc_projects_personal_page'),
-        'groups' => array(__('Erstellte Gruppenprojekte', 'cp-community'), 'cpc_projects_groups_page'),
-        'participating' => array(__('Projektbeteiligungen', 'cp-community'), 'cpc_projects_participating_page'),
+        'personal' => array(__('Eigene Projekte', 'cp-community'), 'cpc_projects_personal_page'),
+        'groups' => array(__('Gruppenprojekte', 'cp-community'), 'cpc_projects_groups_page'),
+        'participating' => array(__('Projekte, an denen du mitarbeitest', 'cp-community'), 'cpc_projects_participating_page'),
     );
     foreach ($section_config as $section_key => $config) {
         if (empty($sections[$section_key])) {

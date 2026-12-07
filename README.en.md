@@ -1,6 +1,6 @@
 **English** | [Deutsch](README.md)
 
-[![Version](https://img.shields.io/badge/Version-1.2.3-2271b1?style=flat-square)](readme.txt)
+[![Version](https://img.shields.io/badge/Version-1.2.4-2271b1?style=flat-square)](readme.txt)
 ![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb4?style=flat-square&logo=php&logoColor=white)
 ![WordPress](https://img.shields.io/badge/WordPress-bis%207.1.4-21759b?style=flat-square&logo=wordpress&logoColor=white)
 ![ClassicPress](https://img.shields.io/badge/ClassicPress-2.7.4-03768e?style=flat-square)
@@ -59,6 +59,20 @@ Under **PS Community → Settings → Features**, you can activate exactly the b
 
 Profiles, activity, avatars, friendships, notifications, forums, the member directory, and invitations are enabled by default on a fresh installation. Media, documents, projects, and groups can be enabled to suit your use case.
 
+## Community Elements for Upfront
+
+The Upfront editor offers **Members**, **Profile**, **Activities**, **Groups**, and
+**Friends** under **Plugins**. Place them in the position grid and customize them
+with presets, colors, typography, borders, and custom CSS. The editor shows real
+community content with the same presentation as the website. Count and preset
+changes appear immediately. Forms and links are inactive while designing, so you
+cannot accidentally submit posts or leave the editor. Community settings and
+permissions still apply; the corresponding module must be enabled.
+
+Configure the profile page in PS Community for profile tabs and member links.
+Avoid placing multiple profile or activity elements on the same page because
+the community interface shares their controls.
+
 ## Quick Start
 
 ### Requirements
@@ -75,6 +89,20 @@ Profiles, activity, avatars, friendships, notifications, forums, the member dire
 4. Select your modules under **PS Community → Settings → Features**.
 5. Visit **Settings → Permalinks** and verify the permalink structure once.
 6. Add more pages with the shortcodes listed below as needed.
+
+### Browser notifications
+
+PS Community can optionally use the PSOURCE Manager Web Push service. Enable its **Web Push** tool, then select the desired categories under **PS Community → Integrations → PSOURCE Push Management**: public wall, personal notifications, group events, projects, and forums. All categories are initially off. Add `[psource_push_management_settings]` to an accessible page or shortcode-capable widget so signed-in members can choose channels for their browser. The browser permission is requested only after selecting and saving a channel.
+
+Channels and settings are local to each site, including on multisite. Only active community modules provide channels; group events also require PS Events and active groups. Group-related pushes require active group membership, except for public group forums. The public wall requires an enabled wall and a published wall page accessible to the recipient. The existing wall push hook remains independent of this integration.
+
+Project pushes reach subscribers currently allowed to view the project, and only active group members for group projects; existing email and internal notification preferences do not control these push subscriptions. Personal alerts show only a neutral notification to their recipient and open the home page. An activity belonging to multiple subscribed categories may result in multiple notices. Only published forum topics and approved replies are considered. An additional `user_can_see_forum_filter` suppresses forum pushes; likewise, `cpc_activity_visibility_levels_base_filter` or `cpc_activity_visibility_levels_filter` suppresses wall pushes. These filters may depend on the current user during background processing.
+
+Regular forums require an assigned, published forum page accessible to the recipient. Group events generate notifications when published, not on every subsequent edit. A deleted project task can only generate a push while its task event and project still exist and the project remains accessible.
+
+The manager sends an empty signal; queued events contain identifiers rather than message text. Content and permissions are rechecked before delivery and display. Community notifications remain neutral even when manager previews are enabled. If access is revoked after a signal was sent, the browser may still show a generic notice, but not protected content. HTTPS, a supported browser, and a working cron are required. See the manager's Web Push documentation for setup, privacy, and delivery details.
+
+Run the standalone tests with `php tests/psource-push-settings.php` and `php tests/psource-push-integration.php`. The latter explicitly skips if the Manager is not installed alongside Community. These tests simulate ClassicPress and do not replace real browser and multisite testing.
 
 ## Updating Translations
 

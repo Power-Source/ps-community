@@ -31,7 +31,7 @@ function cpc_forum_profile_can_view_comment($comment, $viewer_id) {
             return false;
         }
         $topic = get_post($comment->comment_post_ID);
-        return $topic && ((int)$topic->post_author === (int)$viewer_id || (int)$comment->user_id === (int)$viewer_id || current_user_can('manage_options'));
+        return $topic && ((int)$topic->post_author === (int)$viewer_id || (int)$comment->user_id === (int)$viewer_id || user_can($viewer_id, 'manage_options'));
     }
 
     return true;

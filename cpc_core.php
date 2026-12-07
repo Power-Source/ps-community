@@ -494,16 +494,16 @@ function user_can_see_forum($user_id, $term_id) {
 
     // If public, or logged in, can see
 	$public = cpc_get_term_meta($term_id, 'cpc_forum_public', true);
-	if ($public || is_user_logged_in()) $see = true;
+	if ($public || ($user_id && get_userdata($user_id))) $see = true;
 
     // Final check if logged in only forum
-	if (!$public && !is_user_logged_in()) $see = false;
+	if (!$public && (!$user_id || !get_userdata($user_id))) $see = false;
 
     // Any more checking?
 	$see = apply_filters('user_can_see_forum_filter', $see, $user_id, $term_id);
 
 	// Admin can always see
-	if (current_user_can('manage_options')) $see = true;
+	if ($user_id && user_can($user_id, 'manage_options')) $see = true;
     
 	return $see;
 
@@ -522,7 +522,7 @@ function user_can_see_post($user_id, $post_id) {
 
 				$author = cpc_get_term_meta($term->term_id, 'cpc_forum_author', true);
 				$the_post = get_post($post_id);
-				if ($author && ($user_id != $the_post->post_author && !current_user_can('manage_options'))):
+				if ($author && ($user_id != $the_post->post_author && !user_can($user_id, 'manage_options'))):
 					$user_can_see = false;
 				endif;
 

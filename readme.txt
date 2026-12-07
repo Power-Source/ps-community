@@ -5,7 +5,7 @@ Requires at least: 5.0
 Requires CP: 2.7
 Tested up to: 7.1.4
 ClassicPress: 2.7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
@@ -29,6 +29,17 @@ Möchtest Du etwas ändern, das Layout, den Text, die Schaltflächenbeschriftung
 Kein Problem! Ändere ganz einfach den gesamten Text, den Deine Benutzer sehen, über die Optionen. Verwendest Du WPML? Funktioniert auch problemlos mit diesem Plugin!
 
 [POWERED BY PSOURCE](https://psource.eimen.net/)
+
+== Upfront-Elemente ==
+
+Unter Plugins stehen Mitglieder, Profil, Aktivitäten, Gruppen und Freunde als
+Elemente mit Positionsraster und Presets zur Verfügung. Der Editor zeigt echte
+Community-Inhalte mit derselben Darstellung wie die Website. Änderungen an Anzahl
+und Presets sind direkt sichtbar; Formulare und Links bleiben beim Gestalten ohne
+Funktion. Die Community-Einstellungen und Zugriffsrechte gelten weiterhin.
+Das jeweilige Modul muss aktiviert und die Profilseite eingerichtet sein. Profil-
+und Aktivitätselemente sollten wegen gemeinsamer Bedienelemente nicht mehrfach
+auf derselben Seite eingesetzt werden.
 
 == Neue Module und Shortcodes ==
 
@@ -95,6 +106,10 @@ Beispiel:
 
 Der Invite-Flow nutzt signierte Token (Transient), E-Mail-Validierung und sichere Redirect-Prüfung auf dieselbe Host-Domain.
 
+=== Browser-Benachrichtigungen ===
+
+Mit dem optionalen Web-Push-Tool des PSOURCE Managers kannst Du unter **PS Community > Integrationen** die Bereiche Wall, persönliche Benachrichtigungen, Gruppenveranstaltungen, Projekte und Forum einzeln freischalten. Mitglieder abonnieren sie auf einer zugänglichen Seite mit `[psource_push_management_settings]` selbst. Die Kanäle gelten pro Website und sind standardmäßig deaktiviert. Details zu Voraussetzungen, Datenschutz und Einschränkungen stehen in der README und in der Web-Push-Dokumentation des Managers.
+
 === Forum Q&A (Akzeptierte Antwort + Übersicht) ===
 
 Im Forum kann der Themen-Ersteller (oder Forum-Admin) eine Antwort als **akzeptiert** markieren.
@@ -126,6 +141,8 @@ Hinweis zum Rangsystem:
 == ChangeLog ==
 
 = 1.2.4 =
+* Verbesserung: Projektkarten zeigen offene Aufgaben mit Zuständigkeit und Dringlichkeit sowie direkte Aufgabenlinks; die Aufgabenansicht ist responsiv und an die Theme-Typografie angepasst
+* Neu: Upfront-Elemente für Mitglieder, Profil, Aktivitäten, Gruppen und Freunde mit lokalen Icons, Presets und sicheren Vorschauen
 * Fix: Unterforen bleiben dem Hauptforum zugeordnet und ihre Seiten werden unter dem vollständigen Seitenpfad korrekt aufgerufen; Themenlinks und Seitennavigation berücksichtigen diesen Pfad
 * Verbesserung: Forum-Shortcodes werden in den Forumseinstellungen angezeigt; Forumseiten und Verzeichnisseiten lassen sich dort direkt mit dem passenden Shortcode erstellen
 
